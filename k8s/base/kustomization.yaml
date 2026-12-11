@@ -1,0 +1,15 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: sre-app
+resources:
+  - namespace.yaml
+  - deployment.yaml
+  - service.yaml
+  - pdb.yaml
+  - gateway.yaml
+images:
+  # Placeholder. `make deploy` and the deploy workflow overwrite this with the
+  # Artifact Registry path and the commit SHA.
+  - name: sre-app
+    newName: REGION-docker.pkg.dev/PROJECT_ID/sre-app/sre-app
+    newTag: scaffold

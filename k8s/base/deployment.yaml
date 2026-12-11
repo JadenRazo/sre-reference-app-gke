@@ -1,0 +1,97 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sre-app
+  labels:
+    app.kubernetes.io/name: sre-app
+spec:
+  replicas: 2
+  revisionHistoryLimit: 5
+  minReadySeconds: 5
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: sre-app
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      # Never drop below two serving pods during a rollout; add one, then remove one.
+      maxUnavailable: 0
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: sre-app
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 40
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      topologySpreadConstraints:
+        # Prefer one pod per zone so a zone outage leaves a pod serving.
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: sre-app
+      containers:
+        - name: app
+          # Replaced at deploy time by `kustomize edit set image` (see Makefile and deploy.yml).
+          image: sre-app
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: APP_NAME
+              value: sre-app
+            - name: APP_VERSION
+              value: scaffold
+            # Share of requests to / that return 500 on purpose. 0.5% keeps the
+            # service inside its 99% SLO; the regression experiment raises it.
+            - name: ERROR_RATE
+              value: "0.005"
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 5
+            failureThreshold: 2
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+            failureThreshold: 3
+          lifecycle:
+            preStop:
+              # Keep serving while the load balancer stops sending new requests.
+              exec:
+                command: ["sleep", "15"]
+          resources:
+            # Autopilot bills on requests and sets limits equal to them.
+            requests:
+              cpu: 250m
+              memory: 512Mi
+              ephemeral-storage: 100Mi
+            limits:
+              cpu: 250m
+              memory: 512Mi
+              ephemeral-storage: 100Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            # gunicorn needs a writable temp directory for worker heartbeats.
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir:
+            medium: Memory
+            sizeLimit: 16Mi

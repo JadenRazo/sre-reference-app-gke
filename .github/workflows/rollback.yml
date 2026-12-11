@@ -1,0 +1,39 @@
+# Manual rollback to the previous revision, with the same keyless identity as
+# deploy.yml. This is the runbook's mitigation step for an on-call engineer who
+# has no cloud credentials on the machine in front of them.
+
+name: rollback
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  rollback:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      # Tag pins below should be replaced with commit SHAs, as in the other repos.
+      - name: Authenticate to Google Cloud without a key
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOYER_SA }}
+
+      - uses: google-github-actions/get-gke-credentials@v2
+        with:
+          cluster_name: sre-app-gke
+          location: ${{ vars.GCP_REGION }}
+
+      - name: Roll back and wait
+        run: |
+          kubectl --namespace sre-app rollout undo deployment/sre-app
+          kubectl --namespace sre-app rollout status deployment/sre-app --timeout=300s
+          kubectl --namespace sre-app rollout history deployment/sre-app

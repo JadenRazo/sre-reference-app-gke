@@ -1,0 +1,65 @@
+# Runs on every pull request and every push to main. Touches nothing in GCP:
+# no credentials are requested, so a fork cannot reach the project from here.
+
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    name: pytest (${{ matrix.suite }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [app, harness]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.14"
+      - name: Install test dependencies
+        run: |
+          if [ "${{ matrix.suite }}" = "app" ]; then
+            pip install -r app/requirements-dev.txt
+          else
+            pip install pytest
+          fi
+      - name: Run pytest
+        working-directory: ${{ matrix.suite }}
+        run: python -m pytest
+
+  terraform:
+    name: terraform validate (${{ matrix.root }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        root: [infra/platform, infra/monitoring]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      # Tag pins below should be replaced with commit SHAs, as in the other repos.
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform fmt -check -recursive infra
+      - run: terraform -chdir=${{ matrix.root }} init -backend=false -input=false
+      - run: terraform -chdir=${{ matrix.root }} validate -no-color
+
+  manifests:
+    name: kustomize build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - run: kubectl kustomize k8s/base > /dev/null

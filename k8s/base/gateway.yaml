@@ -1,0 +1,49 @@
+# The Gateway asks GKE to build a global external Application Load Balancer.
+# The HTTPRoute tells that load balancer which Service receives the traffic.
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: sre-app
+spec:
+  gatewayClassName: gke-l7-global-external-managed
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 80
+      allowedRoutes:
+        namespaces:
+          from: Same
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: sre-app
+spec:
+  parentRefs:
+    - name: sre-app
+  rules:
+    - backendRefs:
+        - name: sre-app
+          port: 80
+---
+# GKE Gateway does not infer health checks from the readiness probe. Without
+# this policy it would probe GET /, which returns 500 on purpose some of the time.
+apiVersion: networking.gke.io/v1
+kind: HealthCheckPolicy
+metadata:
+  name: sre-app
+spec:
+  default:
+    checkIntervalSec: 5
+    timeoutSec: 3
+    healthyThreshold: 1
+    unhealthyThreshold: 2
+    config:
+      type: HTTP
+      httpHealthCheck:
+        port: 8080
+        requestPath: /health
+  targetRef:
+    group: ""
+    kind: Service
+    name: sre-app

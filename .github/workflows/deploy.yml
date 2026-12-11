@@ -1,0 +1,73 @@
+# Manual deploy. Builds the image, pushes it, and rolls it out, with no stored
+# cloud credentials: the job trades its GitHub OIDC token for a short-lived
+# Google token (see infra/platform/cicd.tf).
+#
+# Repository variables to set once (Settings > Secrets and variables > Actions > Variables):
+#   GCP_PROJECT_ID     the project id
+#   GCP_REGION         for example us-west1
+#   GCP_WIF_PROVIDER   terraform output wif_provider
+#   GCP_DEPLOYER_SA    terraform output deployer_service_account
+# None of these are secrets. Knowing them grants nothing without a token from this repository.
+
+name: deploy
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # lets the job request its OIDC token
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+env:
+  CLUSTER: sre-app-gke
+  IMAGE: ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/sre-app/sre-app
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      # Tag pins below should be replaced with commit SHAs, as in the other repos.
+      - name: Authenticate to Google Cloud without a key
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOYER_SA }}
+
+      - uses: google-github-actions/setup-gcloud@v2
+
+      - name: Build and push the image, tagged with the commit
+        run: |
+          gcloud auth configure-docker "${{ vars.GCP_REGION }}-docker.pkg.dev" --quiet
+          docker build -t "$IMAGE:$GITHUB_SHA" app
+          docker push "$IMAGE:$GITHUB_SHA"
+
+      - uses: google-github-actions/get-gke-credentials@v2
+        with:
+          cluster_name: ${{ env.CLUSTER }}
+          location: ${{ vars.GCP_REGION }}
+
+      - name: Roll out
+        run: |
+          cd k8s/base
+          kustomize edit set image "sre-app=$IMAGE:$GITHUB_SHA"
+          kubectl apply -k .
+          kubectl --namespace sre-app rollout status deployment/sre-app --timeout=300s
+
+      - name: Smoke test through the load balancer
+        run: |
+          address=$(kubectl --namespace sre-app get gateway sre-app -o jsonpath='{.status.addresses[0].value}')
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail --max-time 5 "http://$address/health"; then
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "health check never passed at http://$address/health" >&2
+          exit 1

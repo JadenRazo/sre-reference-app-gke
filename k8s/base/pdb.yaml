@@ -1,0 +1,10 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: sre-app
+spec:
+  # Node upgrades and Autopilot scale-downs may evict one pod at a time, never both.
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: sre-app

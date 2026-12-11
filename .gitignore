@@ -1,0 +1,28 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+tfplan
+*.tfvars
+!example.tfvars
+crash.log
+crash.*.log
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Experiment output (commit the copy you move into docs/evidence/)
+harness/regression-timeline.json
+
+# Secrets (defense in depth; this project should never have any)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*-credentials.json
