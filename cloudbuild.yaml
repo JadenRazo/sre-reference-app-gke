@@ -1,0 +1,12 @@
+# Builds the app image on Google's amd64 builders and pushes it to Artifact
+# Registry. Run through `make image`, which supplies the image name, the build
+# identity (infra/platform/build.tf) and the source bucket.
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args: ["build", "--tag", "$_IMAGE", "."]
+images:
+  - "$_IMAGE"
+options:
+  # A build with its own service account must say where its logs go.
+  logging: CLOUD_LOGGING_ONLY
+timeout: 600s

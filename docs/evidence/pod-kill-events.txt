@@ -1,0 +1,28 @@
+# kubectl -n sre-app get events, captured 2026-12-15 about 02:28 UTC (cluster events expire after an hour)
+TIME                   TYPE      REASON                              OBJECT                     MESSAGE
+2026-12-15T02:02:09Z   Normal    LoadBalancerNegNotReady             sre-app-5c7b475d8d-zghnc   Waiting for pod to become healthy in at least one of the NEG(s): [k8s1-9cab0aa1-sre-app-sre-app-80-eba45c3a]
+2026-12-15T02:02:09Z   Normal    Preempted                           sre-app-5c7b475d8d-4vbvr   Preempted by pod 5c87273e-f187-44f9-bc14-1b4dc97fb792 on node gk3-sre-app-gke-nap-zqfksh3k-06294355-2mff
+2026-12-15T02:02:09Z   Normal    Killing                             sre-app-5c7b475d8d-4vbvr   Stopping container app
+2026-12-15T02:02:09Z   Normal    SuccessfulCreate                    sre-app-5c7b475d8d         Created pod: sre-app-5c7b475d8d-zghnc
+2026-12-15T02:02:09Z   Warning   FailedScheduling                    sre-app-5c7b475d8d-zghnc   0/2 nodes are available: 1 Insufficient memory, 1 node(s) had untolerated taint(s). no new claims to deallocate, preemption: 0/2 nodes are available: 1 No preemption victims found for incoming pod, 1 Preemption is not helpful for scheduling.
+2026-12-15T02:02:10Z   Normal    Scheduled                           sre-app-5c7b475d8d-zghnc   Successfully assigned sre-app/sre-app-5c7b475d8d-zghnc to gk3-sre-app-gke-nap-zqfksh3k-b58b4344-4578
+2026-12-15T02:02:12Z   Normal    Pulling                             sre-app-5c7b475d8d-zghnc   Pulling image "us-west1-docker.pkg.dev/PROJECT_ID/sre-app/sre-app:f79f6aa"
+2026-12-15T02:02:13Z   Normal    TaintManagerEviction                sre-app-5c7b475d8d-zghnc   Cancelling deletion of Pod sre-app/sre-app-5c7b475d8d-zghnc
+2026-12-15T02:02:25Z   Normal    Pulled                              sre-app-5c7b475d8d-zghnc   Successfully pulled image "us-west1-docker.pkg.dev/PROJECT_ID/sre-app/sre-app:f79f6aa" in 2.253s (13.083s including waiting). Image size: 56344857 bytes.
+2026-12-15T02:02:25Z   Normal    Created                             sre-app-5c7b475d8d-zghnc   Container created
+2026-12-15T02:02:26Z   Normal    Started                             sre-app-5c7b475d8d-zghnc   Container started
+2026-12-15T02:02:29Z   Normal    LoadBalancerNegWithoutHealthCheck   sre-app-5c7b475d8d-zghnc   Pod is in NEG "Key{\"k8s1-9cab0aa1-sre-app-sre-app-80-eba45c3a\", zone: \"us-west1-a\"}". NEG is not attached to any BackendService with health checking. Marking condition "cloud.google.com/load-balancer-neg-ready" to True.
+2026-12-15T02:02:31Z   Warning   Unhealthy                           sre-app-5c7b475d8d-zghnc   Readiness probe failed: Get "http://10.20.0.130:8080/health": dial tcp 10.20.0.130:8080: connect: connection refused
+2026-12-15T02:02:32Z   Warning   Unhealthy                           sre-app-5c7b475d8d-4vbvr   Readiness probe failed: Get "http://10.20.0.10:8080/health": dial tcp 10.20.0.10:8080: connect: connection refused
+2026-12-15T02:02:35Z   Warning   Unhealthy                           sre-app-5c7b475d8d-zghnc   Liveness probe failed: Get "http://10.20.0.130:8080/health": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+2026-12-15T02:27:07Z   Normal    Killing                             sre-app-5c7b475d8d-ngpkj   Stopping container app
+2026-12-15T02:27:08Z   Normal    LoadBalancerNegNotReady             sre-app-5c7b475d8d-l5jjv   Waiting for pod to become healthy in at least one of the NEG(s): [k8s1-9cab0aa1-sre-app-sre-app-80-eba45c3a]
+2026-12-15T02:27:08Z   Normal    Scheduled                           sre-app-5c7b475d8d-l5jjv   Successfully assigned sre-app/sre-app-5c7b475d8d-l5jjv to gk3-sre-app-gke-nap-zqfksh3k-06294355-2mff
+2026-12-15T02:27:08Z   Normal    SuccessfulCreate                    sre-app-5c7b475d8d         Created pod: sre-app-5c7b475d8d-l5jjv
+2026-12-15T02:27:09Z   Warning   Unhealthy                           sre-app-5c7b475d8d-l5jjv   Readiness probe failed: Get "http://10.20.0.20:8080/health": dial tcp 10.20.0.20:8080: connect: connection refused
+2026-12-15T02:27:09Z   Normal    Pulled                              sre-app-5c7b475d8d-l5jjv   Container image "us-west1-docker.pkg.dev/PROJECT_ID/sre-app/sre-app:f79f6aa" already present on machine and can be accessed by the pod
+2026-12-15T02:27:09Z   Normal    Started                             sre-app-5c7b475d8d-l5jjv   Container started
+2026-12-15T02:27:09Z   Normal    Created                             sre-app-5c7b475d8d-l5jjv   Container created
+2026-12-15T02:27:15Z   Warning   Unhealthy                           sre-app-5c7b475d8d-l5jjv   Readiness probe failed: Get "http://10.20.0.20:8080/health": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+2026-12-15T02:27:19Z   Normal    LoadBalancerNegReady                sre-app-5c7b475d8d-l5jjv   Pod has become Healthy in NEG "Key{\"k8s1-9cab0aa1-sre-app-sre-app-80-eba45c3a\", zone: \"us-west1-b\"}" attached to BackendService "Key{\"gkegw1-lwxt-sre-app-sre-app-80-dsx1ayoz9orn\"}". Marking condition "cloud.google.com/load-balancer-neg-ready" to True.
+2026-12-15T02:27:24Z   Warning   Unhealthy                           sre-app-5c7b475d8d-ngpkj   Readiness probe failed: Get "http://10.20.0.11:8080/health": dial tcp 10.20.0.11:8080: connect: connection refused

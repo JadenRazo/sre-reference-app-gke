@@ -24,3 +24,13 @@ output "deployer_service_account" {
   description = "Set as the GCP_DEPLOYER_SA repository variable in GitHub."
   value       = google_service_account.deployer.email
 }
+
+output "build_service_account" {
+  description = "Identity that `make image` asks Cloud Build to run as."
+  value       = google_service_account.build.email
+}
+
+output "build_source_bucket" {
+  description = "Where `make image` uploads the source for a build."
+  value       = google_storage_bucket.build_source.name
+}

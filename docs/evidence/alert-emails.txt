@@ -1,0 +1,42 @@
+Alert emails received during the regression experiment on 2026-12-15 (UTC).
+Text copied from the emails as received. Recipient address omitted.
+Screenshot of the second one: 07-alert-email.png. Incident page: 08-incident.png.
+
+=== 1. Slow burn, firing ===
+Alert firing / Warning
+Global External Application Load Balancer Rule - SLO Burn Rate is above threshold of 6 with a value of 6.3068039166457392
+Start time: Dec 15, 2026 at 3:19AM UTC (less than 1 sec ago)
+Policy: sre-app slow burn (6h window, 6x)
+Project: PROJECT_ID
+Condition: Error budget burn rate over 6 hours is above 6
+metric : select_slo_burn_rate("projects/PROJECT_NUMBER/services/sre-app/serviceLevelObjectives/availability-99","360m")
+Policy documentation: Ticket. At this rate the 30-day error budget is gone in about 5 days. Runbook: https://github.com/JadenRazo/sre-reference-gke/blob/main/docs/RUNBOOK.md
+
+=== 2. Fast burn, firing ===
+Alert firing / Critical
+Global External Application Load Balancer Rule - SLO Burn Rate is above threshold of 14.4 with a value of 14.557101833443769
+Start time: Dec 15, 2026 at 3:28AM UTC (less than 1 sec ago)
+Policy: sre-app fast burn (1h window, 14.4x)
+Project: PROJECT_ID
+Condition: Error budget burn rate over 1 hour is above 14.4
+metric : select_slo_burn_rate("projects/PROJECT_NUMBER/services/sre-app/serviceLevelObjectives/availability-99","60m")
+Policy documentation: Page. At this rate the 30-day error budget is gone in about 2 days. Start with the runbook: https://github.com/JadenRazo/sre-reference-gke/blob/main/docs/RUNBOOK.md
+
+=== 3. Fast burn, recovered ===
+Alert recovered / Critical
+Global External Application Load Balancer Rule - SLO Burn Rate is below threshold of 14.4 with a value of 13.8001129305477
+Start time: Dec 15, 2026 at 3:28AM UTC (51 minutes ago)
+Policy: sre-app fast burn (1h window, 14.4x)
+Project: PROJECT_ID
+Condition: Error budget burn rate over 1 hour is above 14.4
+duration : 51 mins 0 secs
+metric : select_slo_burn_rate("projects/PROJECT_NUMBER/services/sre-app/serviceLevelObjectives/availability-99","60m")
+
+=== Delivery ===
+The fast-burn firing email (2) showed 7:28 PM Pacific (03:28 UTC) in the inbox, the same minute the
+incident opened. Minute precision only. Regression injected at 03:02:59Z, so time to page was about 25 minutes.
+
+=== Burn-rate threshold crossings, read from the Monitoring API at 05:09 UTC ===
+6h burn rate rose above 6:      2026-12-15T03:15:11Z (6.31); peak 10.12 at 03:28:11Z; still 7.03 at 05:09Z
+1h burn rate rose above 14.4:   2026-12-15T03:24:11Z (14.56); peak 21.43 at 04:02:11Z
+1h burn rate fell below 14.4:   2026-12-15T04:15:11Z (13.80)

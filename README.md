@@ -31,7 +31,9 @@ The same small Flask service from [sre-reference-app](https://github.com/JadenRa
 ```
 app/                 Flask service, Dockerfile, pytest suite (carried over unchanged)
 k8s/base/            Namespace, Deployment, Service, PodDisruptionBudget, Gateway, HTTPRoute, HealthCheckPolicy
-infra/platform/      Terraform: APIs, VPC, GKE Autopilot, Artifact Registry, node and deployer identities
+k8s/loadgen/         Background traffic for the SLO soak (make soak-start, make soak-stop)
+infra/platform/      Terraform: APIs, VPC, GKE Autopilot, Artifact Registry, node, build and deployer identities
+cloudbuild.yaml      Image build in Cloud Build, run as its own service account
 infra/monitoring/    Terraform: SLO, fast and slow burn-rate alerts, email channel, dashboard
 harness/             Python regression harness (stdlib only) and its tests
 docs/                Explainer with diagrams, build-day run sheet, runbook, postmortem template
@@ -50,7 +52,7 @@ kubectl kustomize k8s/base                  # render the manifests
 
 - HTTP only. No certificate, no HTTPS listener.
 - Public nodes, public control-plane endpoint. A production cluster would use private nodes and authorized networks.
-- Terraform state is local. The GCS backend block is commented out in `infra/platform/versions.tf`.
+- Terraform state is in a versioned GCS bucket in the same project, so it is deleted with the project.
 - The SLI is measured at the load balancer, so it cannot tell a bad pod from a bad network path between the load balancer and the pod.
 - One region. A regional outage takes the service down.
 - No autoscaling. Two replicas, fixed.

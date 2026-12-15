@@ -1,0 +1,2 @@
+alert fires when the 60-minute error rate exceeds 14.4%
+with 10 min of baseline at 0.5%, expect the crossing about 8.9 min after injection, plus metric ingestion delay

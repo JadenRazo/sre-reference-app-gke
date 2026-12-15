@@ -19,6 +19,15 @@ venv/
 # Experiment output (commit the copy you move into docs/evidence/)
 harness/regression-timeline.json
 
+# Cluster credentials written by `make credentials`, and the token cache the
+# GKE auth plugin leaves next to them
+.kubeconfig
+gke_gcloud_auth_plugin_cache
+
+# Saved plans can hold secrets
+*.tfplan
+*.plan
+
 # Secrets (defense in depth; this project should never have any)
 .env
 .env.*

@@ -1,0 +1,8 @@
+# Background traffic for the SLO soak. Kept out of k8s/base so it can be
+# started and stopped on its own: `make soak-start`, `make soak-stop`.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: sre-loadgen
+resources:
+  - namespace.yaml
+  - deployment.yaml

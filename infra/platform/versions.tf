@@ -8,12 +8,9 @@ terraform {
     }
   }
 
-  # Local state keeps the lab to one command. For anything shared, create a
-  # versioned GCS bucket and uncomment:
-  # backend "gcs" {
-  #   bucket = "YOUR_STATE_BUCKET"
-  #   prefix = "sre-reference-gke/platform"
-  # }
+  # State lives in a versioned bucket that `make state` creates. The bucket
+  # name depends on the project, so `make platform` passes it at init time.
+  backend "gcs" {}
 }
 
 provider "google" {
