@@ -2,7 +2,29 @@
 
 The same small Flask service from [sre-reference-app](https://github.com/JadenRazo/sre-reference-app), rebuilt on Google Cloud: GKE Autopilot behind a Gateway API load balancer, a 99% availability SLO in Cloud Monitoring with fast and slow burn-rate alerts, keyless deploys from GitHub Actions, and a regression experiment driven by a Python harness instead of a Bash script.
 
-> **Status: scaffold, not yet applied.** The Python is tested (63 tests pass). The Terraform and manifests are syntax-checked but have not been run against a real project. `docs/BUILD-DAY.md` is the run sheet for the first apply. Replace this note with dated results once the build is done.
+> **Status: built and tested on a live GKE cluster on 2026-12-15 (UTC).** Results are below, the raw evidence is in [docs/evidence](docs/evidence), and the experiment is written up in the [postmortem](docs/postmortem-2026-12-15-injected-regression.md).
+
+## Results
+
+| Test | Result |
+| --- | --- |
+| 30% error rate injected, time until the 1-hour burn rate crossed 14.4 | 21 min (predicted 8.9) |
+| Time until the page arrived by email | 25 min |
+| Rollback, from command to fully rolled out | 95 s |
+| Pod deleted by hand under load | Replacement serving in about 12 s, no 5xx seen at the load balancer |
+| Pod preempted by the cluster under load | 8 responses with a 503 at the load balancer |
+| Background traffic for about 22 hours after the experiment | Hourly burn rate stayed below 1, so errors were within the SLO. The 30-day error budget was still overspent (-64%) from the experiment |
+| Deploy from GitHub Actions with no stored key | 4 min 30 s |
+| Rollback from GitHub Actions with no stored key | 44 s |
+
+## What broke on build day
+
+- **The trial billing account refused another project**, so the lab ran inside an existing one.
+- **The workstation is arm64 and the nodes are amd64.** The image build moved to Cloud Build.
+- **`make deploy` needed a standalone `kustomize`** that was not installed. It now edits the image with `sed` and uses the copy built into `kubectl`.
+- **The SLO link returned 404.** The console wants the project number in that URL, not the service name alone.
+- **`make soak-start` could not find the load balancer address.** GNU Make 4.3 does not pass exported variables to `$(shell)`, so the lookup ran without the project's kubeconfig.
+- **The cluster preempted the app's pods twice.** The Deployment sets no priority, so system pods displaced them: `kube-dns` the first time, the managed Prometheus operator the second. The first time, the replacement landed in a new zone and was marked ready before the load balancer was health-checking that zone, which is the likely source of eight 503s. The second time, adding a node failed on a Compute Engine quota and one pod served alone for 5 min 56 s, with no 503s ([events](docs/evidence/preemption-events.txt)). A priority class for the app is the open fix.
 
 ## Start here
 
@@ -52,7 +74,7 @@ kubectl kustomize k8s/base                  # render the manifests
 
 - HTTP only. No certificate, no HTTPS listener.
 - Public nodes, public control-plane endpoint. A production cluster would use private nodes and authorized networks.
-- Terraform state is in a versioned GCS bucket in the same project, so it is deleted with the project.
+- Terraform state is in a versioned GCS bucket in the same project, outside Terraform, so `make teardown` leaves it behind.
 - The SLI is measured at the load balancer, so it cannot tell a bad pod from a bad network path between the load balancer and the pod.
 - One region. A regional outage takes the service down.
 - No autoscaling. Two replicas, fixed.

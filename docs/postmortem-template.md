@@ -48,4 +48,4 @@ Predicted minutes to detection against observed. Account for the difference: met
 
 | Action | Why | Owner | Done |
 | --- | --- | --- | --- |
-| Add a 5-minute short-window condition to the fast-burn alert | A full window of healthy traffic delays detection to about 28 minutes | SRE | |
+| Add a separate short-window alert for severe error rates | A full window of healthy traffic delays detection of a 30% error rate to about 28 minutes | SRE | |
