@@ -3,5 +3,5 @@ kind: Namespace
 metadata:
   name: sre-loadgen
   labels:
-    app.kubernetes.io/part-of: sre-reference-gke
+    app.kubernetes.io/part-of: sre-reference-app-gke
     pod-security.kubernetes.io/enforce: restricted

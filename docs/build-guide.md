@@ -15,7 +15,7 @@ On a machine without a browser, add `--no-launch-browser` to both login commands
 ```sh
 gcloud auth login
 gcloud auth application-default login        # Terraform uses this
-gcloud projects create YOUR_PROJECT_ID --name "sre-reference-gke"
+gcloud projects create YOUR_PROJECT_ID --name "sre-reference-app-gke"
 gcloud config set project YOUR_PROJECT_ID
 ```
 

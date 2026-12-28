@@ -3,6 +3,6 @@ kind: Namespace
 metadata:
   name: sre-app
   labels:
-    app.kubernetes.io/part-of: sre-reference-gke
+    app.kubernetes.io/part-of: sre-reference-app-gke
     # Enforce the restricted Pod Security Standard for everything in this namespace.
     pod-security.kubernetes.io/enforce: restricted

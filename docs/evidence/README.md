@@ -6,7 +6,8 @@ screenshots show Pacific time, eight hours behind, so most of them say 14 or 15 
 The Google Cloud project's id and number and the load balancer's address are covered in the
 screenshots and replaced by `PROJECT_ID` and `PROJECT_NUMBER` in the text files. Nothing else was
 changed. Image tags such as `f79f6aa` come from before this repository was prepared for
-publication, so they don't match a commit here.
+publication, so they don't match a commit here. The runbook links in the alert emails point to the
+project's earlier name, `sre-reference-gke`. The runbook is now [docs/RUNBOOK.md](../RUNBOOK.md).
 
 ## Before the experiment
 

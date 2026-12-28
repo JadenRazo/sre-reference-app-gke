@@ -16,7 +16,7 @@ locals {
 
   lb_server_errors = "${local.lb_requests} metric.label.\"response_code_class\"=\"500\""
 
-  runbook = "https://github.com/JadenRazo/sre-reference-gke/blob/main/docs/RUNBOOK.md"
+  runbook = "https://github.com/JadenRazo/sre-reference-app-gke/blob/main/docs/RUNBOOK.md"
 }
 
 resource "google_monitoring_custom_service" "app" {

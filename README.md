@@ -1,4 +1,4 @@
-# sre-reference-gke
+# sre-reference-app-gke
 
 I took a small service I had run on AWS, rebuilt it on Google Kubernetes Engine, and broke it on
 purpose to see whether the alerts would catch it. They did, 25 minutes later. The

@@ -18,7 +18,7 @@ variable "name" {
 variable "github_repository" {
   description = "owner/name of the only GitHub repository allowed to deploy."
   type        = string
-  default     = "JadenRazo/sre-reference-gke"
+  default     = "JadenRazo/sre-reference-app-gke"
 }
 
 variable "wif_pool_id" {

@@ -18,7 +18,7 @@ provider "google" {
   region  = var.region
 
   default_labels = {
-    project    = "sre-reference-gke"
+    project    = "sre-reference-app-gke"
     managed_by = "terraform"
   }
 }
