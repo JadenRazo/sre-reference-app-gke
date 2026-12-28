@@ -8,7 +8,7 @@ what would fix it.
 It runs on GKE Autopilot behind a Gateway API load balancer, with a 99% availability target in
 Cloud Monitoring, two burn-rate alerts, and deploys from GitHub Actions that use no stored key.
 
-![Cloud Monitoring dashboard during the experiment. The share of failed requests jumps from near zero to as much as 50 percent, crosses the alert threshold, and drops back after the rollback.](docs/evidence/06-experiment-spike.png)
+![Cloud Monitoring dashboard during the experiment. The share of failed requests jumps from near zero to as much as 50 percent, crosses the alert threshold, and drops back after the rollback.](https://cdn.jsdelivr.net/gh/JadenRazo/sre-reference-app-gke@da6f1586c68b39463464501d507ad212e927e9c4/docs/evidence/06-experiment-spike.png)
 
 > **This was a short lab, not a running service.** The results, screenshots and logs are from 15
 > and 16 December 2026 (UTC). There is no live address to visit. All of the raw material is in
