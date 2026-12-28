@@ -8,7 +8,7 @@ Blameless, third person, past tense. Numbers come from `docs/evidence/` unless a
 | Duration, injection to rollback complete | 25 min 13 s |
 | Severity | SEV-3 (controlled experiment, no users) |
 | Owner | SRE on-call |
-| Status | Draft |
+| Status | Complete, action items open |
 
 ## 1. Summary
 

@@ -1,8 +1,18 @@
 # sre-reference-gke
 
-The same small Flask service from [sre-reference-app](https://github.com/JadenRazo/sre-reference-app), rebuilt on Google Cloud: GKE Autopilot behind a Gateway API load balancer, a 99% availability SLO in Cloud Monitoring with fast and slow burn-rate alerts, keyless deploys from GitHub Actions, and a regression experiment driven by a Python harness instead of a Bash script.
+I took a small service I had run on AWS, rebuilt it on Google Kubernetes Engine, and broke it on
+purpose to see whether the alerts would catch it. They did, 25 minutes later. The
+[postmortem](docs/postmortem-2026-12-15-injected-regression.md) explains why that is too slow and
+what would fix it.
 
-> **Status: built and tested on a live GKE cluster on 2026-12-15 (UTC).** Results are below, the raw evidence is in [docs/evidence](docs/evidence), and the experiment is written up in the [postmortem](docs/postmortem-2026-12-15-injected-regression.md).
+It runs on GKE Autopilot behind a Gateway API load balancer, with a 99% availability target in
+Cloud Monitoring, two burn-rate alerts, and deploys from GitHub Actions that use no stored key.
+
+![Cloud Monitoring dashboard during the experiment. The share of failed requests jumps from near zero to as much as 50 percent, crosses the alert threshold, and drops back after the rollback.](docs/evidence/06-experiment-spike.png)
+
+> **This was a short lab, not a running service.** The results, screenshots and logs are from 15
+> and 16 December 2026 (UTC). There is no live address to visit. All of the raw material is in
+> [docs/evidence](docs/evidence).
 
 ## Results
 
@@ -19,21 +29,55 @@ The same small Flask service from [sre-reference-app](https://github.com/JadenRa
 
 ## What broke on build day
 
-- **The trial billing account refused another project**, so the lab ran inside an existing one.
+- **The billing account refused another project**, so the lab ran inside an existing one.
 - **The workstation is arm64 and the nodes are amd64.** The image build moved to Cloud Build.
 - **`make deploy` needed a standalone `kustomize`** that was not installed. It now edits the image with `sed` and uses the copy built into `kubectl`.
 - **The SLO link returned 404.** The console wants the project number in that URL, not the service name alone.
 - **`make soak-start` could not find the load balancer address.** GNU Make 4.3 does not pass exported variables to `$(shell)`, so the lookup ran without the project's kubeconfig.
-- **The cluster preempted the app's pods twice.** The Deployment sets no priority, so system pods displaced them: `kube-dns` the first time, the managed Prometheus operator the second. The first time, the replacement landed in a new zone and was marked ready before the load balancer was health-checking that zone, which is the likely source of eight 503s. The second time, adding a node failed on a Compute Engine quota and one pod served alone for 5 min 56 s, with no 503s ([events](docs/evidence/preemption-events.txt)). A priority class for the app is the open fix.
+- **The cluster preempted the app's pods twice.** The Deployment sets no priority, so system pods displaced them: `kube-dns` the first time, the managed Prometheus operator the second. The first time, the replacement landed in a new zone and was marked ready before the load balancer was health-checking that zone, which is the likely source of eight 503s. The second time, adding a node failed on a Compute Engine quota and one pod served alone for 5 min 56 s, with no 503s ([events](docs/evidence/preemption-events.txt)). A priority class for the app would fix this and is still open.
 
-## Start here
+## How it fits together
+
+```mermaid
+flowchart LR
+  user(["Client or load generator"])
+  subgraph gcp["GCP project"]
+    lb["Global external Application Load Balancer<br/>created by the Gateway"]
+    subgraph gke["GKE Autopilot cluster in a VPC subnet"]
+      gw["Gateway, HTTPRoute, HealthCheckPolicy"]
+      svc["Service sre-app (ClusterIP)"]
+      p1["Pod 1, Flask app"]
+      p2["Pod 2, Flask app"]
+    end
+    ar[("Artifact Registry")]
+    logs[("Cloud Logging")]
+    mon[("Cloud Monitoring")]
+  end
+  user -->|"HTTP port 80"| lb
+  lb -->|"straight to pod IPs"| p1
+  lb --> p2
+  gw -.->|"describes the load balancer"| lb
+  svc -.->|"selects pods by label"| p1
+  svc -.-> p2
+  ar -.->|"image pull"| p1
+  ar -.-> p2
+  p1 -->|"JSON log lines"| logs
+  p2 --> logs
+  lb -->|"request counts by response class"| mon
+```
+
+[How it works](docs/how-it-works.md) goes through every piece, the keyless sign-in and the maths
+behind the two alerts.
+
+## Read more
 
 | If you want to | Read |
 | --- | --- |
-| Understand every piece and explain it to someone else | [docs/EXPLAINER.md](docs/EXPLAINER.md) |
-| Build it, step by step, and collect evidence | [docs/BUILD-DAY.md](docs/BUILD-DAY.md) |
+| Understand the design | [docs/how-it-works.md](docs/how-it-works.md) |
+| See what happened in the experiment | [Postmortem](docs/postmortem-2026-12-15-injected-regression.md) |
+| Check the raw evidence | [docs/evidence](docs/evidence) |
+| Build it in your own project | [docs/build-guide.md](docs/build-guide.md) |
 | Respond to an alert | [docs/RUNBOOK.md](docs/RUNBOOK.md) |
-| Write up the experiment | [docs/postmortem-template.md](docs/postmortem-template.md) |
 
 ## What is different from the AWS build
 
@@ -58,7 +102,7 @@ infra/platform/      Terraform: APIs, VPC, GKE Autopilot, Artifact Registry, nod
 cloudbuild.yaml      Image build in Cloud Build, run as its own service account
 infra/monitoring/    Terraform: SLO, fast and slow burn-rate alerts, email channel, dashboard
 harness/             Python regression harness (stdlib only) and its tests
-docs/                Explainer with diagrams, build-day run sheet, runbook, postmortem template
+docs/                How it works, build guide, runbook, postmortem, evidence
 .github/workflows/   ci.yml (tests, terraform validate, kustomize build), deploy.yml and rollback.yml (manual, keyless)
 ```
 
