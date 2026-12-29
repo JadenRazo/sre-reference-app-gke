@@ -37,15 +37,17 @@ sequenceDiagram
   participant SA as Deployer service account
   participant AR as Artifact Registry
   participant GKE as GKE cluster
+  participant LB as Load balancer
   You->>GH: Run the deploy workflow
   GH->>GH: Request an OIDC token signed by GitHub
   GH->>STS: Present the token to the Workload Identity provider
-  STS-->>GH: Federated token, only if the repository claim matches
+  STS-->>GH: Federated token, only if the repository and branch claims match
   GH->>SA: Ask to impersonate the deployer
   SA-->>GH: Access token valid for about an hour
   GH->>AR: Push image tagged with the commit SHA
   GH->>GKE: kubectl apply, then wait for the rollout
-  GH->>GKE: Smoke test /health through the load balancer
+  GH->>GKE: Read the load balancer address from the Gateway
+  GH->>LB: Smoke test, plain HTTP GET /health
 ```
 
 There are two locks:

@@ -98,5 +98,6 @@
 </line>
 <circle cx="1492.25" cy="240" r="7" fill="#e2f2e0" stroke="#2c7a2c" stroke-width="3">
 </circle>
-<text x="1494.25" y="364.9" font-size="16.5" font-weight="700" fill="#22641f" text-anchor="end">04:19 Alert closes</text>
+<text x="1494.25" y="364.9" font-size="16.5" font-weight="700" fill="#22641f" text-anchor="end">04:19 Page closes</text>
+<text x="1494.25" y="385.9" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="end">6-hour burn rate still above 6</text>
 </svg>
