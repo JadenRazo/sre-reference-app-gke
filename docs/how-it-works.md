@@ -6,33 +6,7 @@ the [README](../README.md) and the [postmortem](postmortem-2026-12-15-injected-r
 
 ## 1. The request path
 
-```mermaid
-flowchart LR
-  user(["Client or load generator"])
-  subgraph gcp["GCP project"]
-    lb["Global external Application Load Balancer<br/>created by the Gateway"]
-    subgraph gke["GKE Autopilot cluster in a VPC subnet"]
-      gw["Gateway, HTTPRoute, HealthCheckPolicy"]
-      svc["Service sre-app (ClusterIP)"]
-      p1["Pod 1, Flask app"]
-      p2["Pod 2, Flask app"]
-    end
-    ar[("Artifact Registry")]
-    logs[("Cloud Logging")]
-    mon[("Cloud Monitoring")]
-  end
-  user -->|"HTTP port 80"| lb
-  lb -->|"straight to pod IPs"| p1
-  lb --> p2
-  gw -.->|"describes the load balancer"| lb
-  svc -.->|"selects pods by label"| p1
-  svc -.-> p2
-  ar -.->|"image pull"| p1
-  ar -.-> p2
-  p1 -->|"JSON log lines"| logs
-  p2 --> logs
-  lb -->|"request counts by response class"| mon
-```
+[![Architecture. Clients reach a global load balancer that a Kubernetes Gateway creates. It sends requests straight to two Flask pods in a GKE Autopilot cluster, and its request counts drive the SLO alerts.](diagrams/architecture.png)](diagrams/architecture.svg)
 
 What each piece does and why it is there:
 

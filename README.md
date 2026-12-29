@@ -14,7 +14,30 @@ Cloud Monitoring, two burn-rate alerts, and deploys from GitHub Actions that use
 > and 16 December 2026 (UTC). There is no live address to visit. All of the raw material is in
 > [docs/evidence](docs/evidence).
 
-## Results
+## At a glance
+
+- **Measured, not claimed:** one injected failure, with the alert times, the rollback and the postmortem in the repository
+- **No stored cloud key:** GitHub Actions deploys and rolls back with short-lived tokens, from the `main` branch only
+- **Two burn-rate alerts** on a 99% availability SLO, measured at the load balancer
+- **Everything in code:** Terraform for the platform and the monitoring, Kustomize for the app
+
+## Architecture
+
+[![Architecture. Clients reach a global load balancer that a Kubernetes Gateway creates. It sends requests straight to two Flask pods in a GKE Autopilot cluster. Request counts go to Cloud Monitoring, where a 99 percent SLO drives a page and a ticket alert by email. GitHub Actions signs in with Workload Identity, pushes the image and rolls it out.](https://cdn.jsdelivr.net/gh/JadenRazo/sre-reference-app-gke@569723753b5232d29b01634710ef81f93ce136e3/docs/diagrams/architecture.png)](docs/diagrams/architecture.svg)
+
+| Part | Job |
+| --- | --- |
+| **Gateway and load balancer** | One Kubernetes description that GKE turns into a real Google load balancer |
+| **Two pods** | The Flask service, non-root with a read-only file system. A rollout never drops below two |
+| **Artifact Registry** | Holds the images, tagged with the commit that built them |
+| **Cloud Monitoring** | The SLO, the dashboard and both alerts, fed by the load balancer's own request counts |
+
+[How it works](docs/how-it-works.md) goes through every piece, the keyless sign-in and the maths
+behind the two alerts. The pictures open as zoomable SVG files when you click them.
+
+## The experiment
+
+[![Timeline of the experiment on 15 December 2026. 30 percent of requests start failing at 03:03. A ticket opens at 03:19, the page threshold is crossed at 03:24, the rollback starts at 03:26 and the page arrives at 03:28. The alert closes at 04:19.](https://cdn.jsdelivr.net/gh/JadenRazo/sre-reference-app-gke@569723753b5232d29b01634710ef81f93ce136e3/docs/diagrams/experiment.png)](docs/diagrams/experiment.svg)
 
 | Test | Result |
 | --- | --- |
@@ -27,6 +50,10 @@ Cloud Monitoring, two burn-rate alerts, and deploys from GitHub Actions that use
 | Deploy from GitHub Actions with no stored key | 4 min 30 s |
 | Rollback from GitHub Actions with no stored key | 44 s |
 
+## Delivery
+
+[![Three lanes. Every change runs pytest, Terraform validation and a manifest build with no cloud access. The deploy workflow trades a GitHub token for a short-lived Google token, pushes the image, rolls it out and tests it through the load balancer. The rollback workflow signs in the same way and restores the previous revision.](https://cdn.jsdelivr.net/gh/JadenRazo/sre-reference-app-gke@569723753b5232d29b01634710ef81f93ce136e3/docs/diagrams/delivery.png)](docs/diagrams/delivery.svg)
+
 ## What broke on build day
 
 - **The billing account refused another project**, so the lab ran inside an existing one.
@@ -35,39 +62,6 @@ Cloud Monitoring, two burn-rate alerts, and deploys from GitHub Actions that use
 - **The SLO link returned 404.** The console wants the project number in that URL, not the service name alone.
 - **`make soak-start` could not find the load balancer address.** GNU Make 4.3 does not pass exported variables to `$(shell)`, so the lookup ran without the project's kubeconfig.
 - **The cluster preempted the app's pods twice.** The Deployment sets no priority, so system pods displaced them: `kube-dns` the first time, the managed Prometheus operator the second. The first time, the replacement landed in a new zone and was marked ready before the load balancer was health-checking that zone, which is the likely source of eight 503s. The second time, adding a node failed on a Compute Engine quota and one pod served alone for 5 min 56 s, with no 503s ([events](docs/evidence/preemption-events.txt)). A priority class for the app would fix this and is still open.
-
-## How it fits together
-
-```mermaid
-flowchart LR
-  user(["Client or load generator"])
-  subgraph gcp["GCP project"]
-    lb["Global external Application Load Balancer<br/>created by the Gateway"]
-    subgraph gke["GKE Autopilot cluster in a VPC subnet"]
-      gw["Gateway, HTTPRoute, HealthCheckPolicy"]
-      svc["Service sre-app (ClusterIP)"]
-      p1["Pod 1, Flask app"]
-      p2["Pod 2, Flask app"]
-    end
-    ar[("Artifact Registry")]
-    logs[("Cloud Logging")]
-    mon[("Cloud Monitoring")]
-  end
-  user -->|"HTTP port 80"| lb
-  lb -->|"straight to pod IPs"| p1
-  lb --> p2
-  gw -.->|"describes the load balancer"| lb
-  svc -.->|"selects pods by label"| p1
-  svc -.-> p2
-  ar -.->|"image pull"| p1
-  ar -.-> p2
-  p1 -->|"JSON log lines"| logs
-  p2 --> logs
-  lb -->|"request counts by response class"| mon
-```
-
-[How it works](docs/how-it-works.md) goes through every piece, the keyless sign-in and the maths
-behind the two alerts.
 
 ## Read more
 
