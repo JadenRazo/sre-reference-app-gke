@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 580" width="1600" height="580" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" role="img" aria-labelledby="t d">
+<title id="t">What happened when 30% of requests were made to fail</title>
+<desc id="d">Timeline from the injected error rate at 03:03 to the page at 03:28 and the alert closing at 04:19. The burn rate crossed its threshold 21 minutes after injection and the page arrived about 25 minutes after it.</desc>
+<defs>
+</defs>
+<rect width="1600" height="580" fill="#ffffff">
+</rect>
+<text x="40" y="50" font-size="30" font-weight="700" fill="#1b2430" text-anchor="start">What happened when 30% of requests were made to fail</text>
+<text x="40" y="78" font-size="17" font-weight="400" fill="#4a5866" text-anchor="start">Experiment on 15 December 2026, times in UTC. The harness rolled back on its own reading, just before the page arrived.</text>
+<rect x="640" y="420" width="420" height="118" rx="6" fill="#e8f1fb" stroke="#2f6fbd" stroke-width="2.2">
+</rect>
+<text x="655" y="466" font-size="16.5" font-weight="700" fill="#1d5aa3" text-anchor="start">Why detection was slow</text>
+<text x="655" y="487" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="start">About 50 minutes of healthy traffic was still in</text>
+<text x="655" y="506" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="start">the 1-hour window and diluted the failures.</text>
+<rect x="1090" y="420" width="420" height="118" rx="6" fill="#fff3e4" stroke="#b4530a" stroke-width="2.2">
+</rect>
+<text x="1105" y="466" font-size="16.5" font-weight="700" fill="#994505" text-anchor="start">What would fix it (not built yet)</text>
+<text x="1105" y="487" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="start">A separate alert on a short window for severe</text>
+<text x="1105" y="506" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="start">error rates, and a 5-minute check to close faster.</text>
+<rect x="143.25" y="190" width="447.29999999999995" height="38" rx="5" fill="#fdeceb" stroke="#b3261b" stroke-width="1.8">
+</rect>
+<text x="366.9" y="214.5" font-size="14.5" font-weight="700" fill="#a01f15" text-anchor="middle">30.4% of requests fail</text>
+<rect x="590.55" y="190" width="919.45" height="38" rx="5" fill="#e2f2e0" stroke="#2c7a2c" stroke-width="1.8">
+</rect>
+<text x="1050.275" y="214.5" font-size="14.5" font-weight="700" fill="#22641f" text-anchor="middle">errors back to 0.6% in the 5 minutes measured</text>
+<rect x="427.25" y="140" width="159.75" height="38" rx="5" fill="#fff9e0" stroke="#a37a00" stroke-width="1.8">
+</rect>
+<text x="507.125" y="164.5" font-size="14.5" font-weight="700" fill="#7a5b00" text-anchor="middle">ticket only</text>
+<rect x="587" y="140" width="905.25" height="38" rx="5" fill="#fff3e4" stroke="#b4530a" stroke-width="1.8">
+</rect>
+<text x="1039.625" y="164.5" font-size="14.5" font-weight="700" fill="#994505" text-anchor="middle">page open for 51 minutes</text>
+<line x1="90" y1="240" x2="1510" y2="240" stroke="#1b2430" stroke-width="2.4">
+</line>
+<line x1="90" y1="234" x2="90" y2="246" stroke="#1b2430" stroke-width="2">
+</line>
+<text x="90" y="265" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="middle">03:00</text>
+<line x1="267.5" y1="234" x2="267.5" y2="246" stroke="#1b2430" stroke-width="2">
+</line>
+<text x="267.5" y="265" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="middle">03:10</text>
+<line x1="445" y1="234" x2="445" y2="246" stroke="#1b2430" stroke-width="2">
+</line>
+<text x="445" y="265" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="middle">03:20</text>
+<line x1="622.5" y1="234" x2="622.5" y2="246" stroke="#1b2430" stroke-width="2">
+</line>
+<text x="622.5" y="265" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="middle">03:30</text>
+<line x1="800" y1="234" x2="800" y2="246" stroke="#1b2430" stroke-width="2">
+</line>
+<text x="800" y="265" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="middle">03:40</text>
+<line x1="977.5" y1="234" x2="977.5" y2="246" stroke="#1b2430" stroke-width="2">
+</line>
+<text x="977.5" y="265" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="middle">03:50</text>
+<line x1="1155" y1="234" x2="1155" y2="246" stroke="#1b2430" stroke-width="2">
+</line>
+<text x="1155" y="265" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="middle">04:00</text>
+<line x1="1332.5" y1="234" x2="1332.5" y2="246" stroke="#1b2430" stroke-width="2">
+</line>
+<text x="1332.5" y="265" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="middle">04:10</text>
+<line x1="1510" y1="234" x2="1510" y2="246" stroke="#1b2430" stroke-width="2">
+</line>
+<text x="1510" y="265" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="middle">04:20</text>
+<line x1="143.25" y1="276" x2="143.25" y2="284" stroke="#b3261b" stroke-width="1.6">
+</line>
+<circle cx="143.25" cy="240" r="7" fill="#fdeceb" stroke="#b3261b" stroke-width="3">
+</circle>
+<text x="143.25" y="302" font-size="16.5" font-weight="700" fill="#a01f15" text-anchor="middle">03:03 Injected</text>
+<text x="143.25" y="322" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="middle">error rate set to 30%</text>
+<line x1="427.25" y1="276" x2="427.25" y2="284" stroke="#a37a00" stroke-width="1.6">
+</line>
+<circle cx="427.25" cy="240" r="7" fill="#fff9e0" stroke="#a37a00" stroke-width="3">
+</circle>
+<text x="427.25" y="302" font-size="16.5" font-weight="700" fill="#7a5b00" text-anchor="middle">03:19 Ticket</text>
+<text x="427.25" y="322" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="middle">6-hour burn rate above 6</text>
+<line x1="519.55" y1="276" x2="519.55" y2="383.9" stroke="#b4530a" stroke-width="1.6">
+</line>
+<circle cx="519.55" cy="240" r="7" fill="#fff3e4" stroke="#b4530a" stroke-width="3">
+</circle>
+<text x="521.55" y="401.9" font-size="16.5" font-weight="700" fill="#994505" text-anchor="end">03:24 Threshold crossed</text>
+<text x="521.55" y="421.9" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="end">1-hour burn rate above 14.4, 21 min after injection</text>
+<line x1="562.1500000000001" y1="276" x2="562.1500000000001" y2="461.6" stroke="#2f6fbd" stroke-width="1.6">
+</line>
+<circle cx="562.1500000000001" cy="240" r="7" fill="#e8f1fb" stroke="#2f6fbd" stroke-width="3">
+</circle>
+<text x="564.1500000000001" y="479.6" font-size="16.5" font-weight="700" fill="#1d5aa3" text-anchor="end">03:26 Rollback starts</text>
+<text x="564.1500000000001" y="499.6" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="end">95 s to finish</text>
+<line x1="587" y1="276" x2="587" y2="284" stroke="#b3261b" stroke-width="1.6">
+</line>
+<circle cx="587" cy="240" r="7" fill="#fdeceb" stroke="#b3261b" stroke-width="3">
+</circle>
+<text x="585" y="302" font-size="16.5" font-weight="700" fill="#a01f15" text-anchor="start">03:28 Page arrives</text>
+<text x="585" y="322" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="start">25 min after injection</text>
+<line x1="1194.0500000000002" y1="276" x2="1194.0500000000002" y2="284" stroke="#a37a00" stroke-width="1.6">
+</line>
+<circle cx="1194.0500000000002" cy="240" r="7" fill="#fff9e0" stroke="#a37a00" stroke-width="3">
+</circle>
+<text x="1194.0500000000002" y="302" font-size="16.5" font-weight="700" fill="#7a5b00" text-anchor="middle">04:02 Burn rate peaks at 21.4</text>
+<text x="1194.0500000000002" y="322" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="middle">34 min after the fix</text>
+<line x1="1492.25" y1="276" x2="1492.25" y2="346.9" stroke="#2c7a2c" stroke-width="1.6">
+</line>
+<circle cx="1492.25" cy="240" r="7" fill="#e2f2e0" stroke="#2c7a2c" stroke-width="3">
+</circle>
+<text x="1494.25" y="364.9" font-size="16.5" font-weight="700" fill="#22641f" text-anchor="end">04:19 Alert closes</text>
+</svg>
