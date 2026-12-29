@@ -23,7 +23,7 @@ Cloud Monitoring, two burn-rate alerts, and deploys from GitHub Actions that use
 
 ## Architecture
 
-[![Architecture. Clients reach a global load balancer that a Kubernetes Gateway creates. It sends requests straight to two Flask pods in a GKE Autopilot cluster. Request counts go to Cloud Monitoring, where a 99 percent SLO drives a page and a ticket alert by email. GitHub Actions signs in with Workload Identity, pushes the image and rolls it out.](https://cdn.jsdelivr.net/gh/JadenRazo/sre-reference-app-gke@569723753b5232d29b01634710ef81f93ce136e3/docs/diagrams/architecture.png)](docs/diagrams/architecture.svg)
+[![Architecture. Clients reach a global load balancer that a Kubernetes Gateway creates. It sends requests straight to two Flask pods in a GKE Autopilot cluster. Request counts go to Cloud Monitoring, where a 99 percent SLO drives a page and a ticket alert by email. GitHub Actions signs in with Workload Identity, pushes the image and rolls it out.](https://cdn.jsdelivr.net/gh/JadenRazo/sre-reference-app-gke@afb5136ba3bf680343a4474207511b027661fca8/docs/diagrams/architecture.png)](docs/diagrams/architecture.svg)
 
 | Part | Job |
 | --- | --- |
@@ -37,7 +37,7 @@ behind the two alerts. The pictures open as zoomable SVG files when you click th
 
 ## The experiment
 
-[![Timeline of the experiment on 15 December 2026. 30 percent of requests start failing at 03:03. A ticket opens at 03:19, the page threshold is crossed at 03:24, the rollback starts at 03:26 and the page arrives at 03:28. The alert closes at 04:19.](https://cdn.jsdelivr.net/gh/JadenRazo/sre-reference-app-gke@569723753b5232d29b01634710ef81f93ce136e3/docs/diagrams/experiment.png)](docs/diagrams/experiment.svg)
+[![Timeline of the experiment on 15 December 2026. 30 percent of requests start failing at 03:03. A ticket opens at 03:19, the page threshold is crossed at 03:24, the rollback starts at 03:26 and the page arrives at 03:28. The page closes at 04:19.](https://cdn.jsdelivr.net/gh/JadenRazo/sre-reference-app-gke@afb5136ba3bf680343a4474207511b027661fca8/docs/diagrams/experiment.png)](docs/diagrams/experiment.svg)
 
 | Test | Result |
 | --- | --- |
@@ -52,7 +52,7 @@ behind the two alerts. The pictures open as zoomable SVG files when you click th
 
 ## Delivery
 
-[![Three lanes. Every change runs pytest, Terraform validation and a manifest build with no cloud access. The deploy workflow trades a GitHub token for a short-lived Google token, pushes the image, rolls it out and tests it through the load balancer. The rollback workflow signs in the same way and restores the previous revision.](https://cdn.jsdelivr.net/gh/JadenRazo/sre-reference-app-gke@569723753b5232d29b01634710ef81f93ce136e3/docs/diagrams/delivery.png)](docs/diagrams/delivery.svg)
+[![Three lanes. Every change runs pytest, Terraform validation and a manifest build with no cloud access. The deploy workflow trades a GitHub token for a short-lived Google token, pushes the image, rolls it out and tests it through the load balancer. The rollback workflow signs in the same way and restores the previous revision.](https://cdn.jsdelivr.net/gh/JadenRazo/sre-reference-app-gke@afb5136ba3bf680343a4474207511b027661fca8/docs/diagrams/delivery.png)](docs/diagrams/delivery.svg)
 
 ## What broke on build day
 

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1010" width="1600" height="1010" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" role="img" aria-labelledby="t d">
 <title id="t">SRE reference app on Google Kubernetes Engine</title>
-<desc id="d">A client reaches two Flask pods in a GKE Autopilot cluster through a global load balancer that a Kubernetes Gateway creates. Request counts feed a 99 percent SLO with two burn-rate alerts that send email.</desc>
+<desc id="d">A client reaches two Flask pods in a GKE Autopilot cluster through a global load balancer that a Kubernetes Gateway creates. Request counts feed a 99 percent SLO with two burn-rate alerts that send email. GitHub Actions pushes the image to Artifact Registry and runs kubectl against the cluster.</desc>
 <defs>
 <marker id="m-request" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
 <path d="M0 0L10 5L0 10z" fill="#33475b">
@@ -141,7 +141,9 @@
 </path>
 <path d="M1210,882L1280,882" fill="none" stroke="#2c7a2c" stroke-width="2.2" marker-end="url(#m-deploy)">
 </path>
-<path d="M1350,842L1350,752" fill="none" stroke="#2c7a2c" stroke-width="2.2" marker-end="url(#m-deploy)">
+<path d="M1540,882L1572,882Q1580,882 1580,874L1580,219Q1580,211 1572,211L1246,211" fill="none" stroke="#2c7a2c" stroke-width="2.2" marker-end="url(#m-deploy)">
+</path>
+<path d="M1410,842L1410,779Q1410,771 1402,771L968,771Q960,771 960,763L960,652" fill="none" stroke="#2c7a2c" stroke-width="2.2" marker-end="url(#m-deploy)">
 </path>
 <svg x="76" y="454" width="58" height="58" viewBox="0 0 48 48" xmlns:xlink="http://www.w3.org/1999/xlink" fill="#000">
 <g id="i5-Icon-Resource/General-Resource/Res_Users_48" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
@@ -496,7 +498,7 @@
 </path>
 </svg>
 <text x="1342" y="878.5" font-size="16.5" font-weight="700" fill="#1b2430" text-anchor="start">Push and roll out</text>
-<text x="1342" y="899.5" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="start">image, then kubectl apply</text>
+<text x="1342" y="899.5" font-size="14.5" font-weight="400" fill="#4a5866" text-anchor="start">rollback skips the push</text>
 <g>
 <rect x="147.1" y="461.0" width="50.2" height="18.0" fill="#ffffff">
 </rect>
@@ -521,6 +523,16 @@
 <rect x="597.1" y="702.0" width="245.7" height="18.0" fill="#f8fafe">
 </rect>
 <text x="720" y="715" font-size="14.5" font-weight="700" fill="#b0186a" text-anchor="middle">request counts by response class</text>
+</g>
+<g>
+<rect x="1353.5" y="203.0" width="93.1" height="18.0" fill="#f8fafe">
+</rect>
+<text x="1400" y="216" font-size="14.5" font-weight="700" fill="#2c7a2c" text-anchor="middle">image push</text>
+</g>
+<g>
+<rect x="1077.4" y="763.0" width="215.2" height="18.0" fill="#ffffff">
+</rect>
+<text x="1185" y="776" font-size="14.5" font-weight="700" fill="#2c7a2c" text-anchor="middle">kubectl apply, or rollout undo</text>
 </g>
 <path d="M40 980H86" stroke="#33475b" stroke-width="2.2" marker-end="url(#m-request)">
 </path>
